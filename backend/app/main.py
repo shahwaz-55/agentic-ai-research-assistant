@@ -6,7 +6,7 @@ from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
-from app.schemas import ResearchRequest, ResearchResponse
+from app.schemas import ResearchRequest, ResearchResponse, WebSource
 from app.agents.workflow import research_graph
 from app.services.documents import extract_pdf_text
 from app.services.vector_store import chunk_text, save_chunks
@@ -83,17 +83,28 @@ def research(request: ResearchRequest):
             "verification": "",
             "answer": "",
             "workflow": [],
+            "web_sources": [],
+            "web_search_error": "",
         })
 
         return ResearchResponse(
-            answer=result["answer"],
-            plan=result.get("plan", []),
-            findings=result.get("findings", []),
-            analysis=result.get("analysis", ""),
-            verification=result.get("verification", ""),
-            sources=["Uploaded PDF context"] if result.get("context") else [],
-            workflow=result.get("workflow", []),
-        )
+    answer=result["answer"],
+    plan=result.get("plan", []),
+    findings=result.get("findings", []),
+    analysis=result.get("analysis", ""),
+    verification=result.get("verification", ""),
+    sources=["Uploaded PDF context"] if result.get("context") else [],
+    workflow=result.get("workflow", []),
+    web_sources=[
+        WebSource(**source)
+        for source in result.get("web_sources", [])
+    ],
+    web_search_error=(
+        "External web search was unavailable for this request."
+        if result.get("web_search_error")
+        else ""
+    ),
+)
 
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc))

@@ -6,6 +6,13 @@ import { useState } from "react";
 const API =
   process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000";
 
+type WebSource = {
+  title: string;
+  url: string;
+  content: string;
+  score: number;
+};
+
 type Result = {
   answer: string;
   plan: string[];
@@ -14,6 +21,8 @@ type Result = {
   verification: string;
   sources: string[];
   workflow: string[];
+  web_sources: WebSource[];
+  web_search_error: string;
 };
 
 export default function Home() {
@@ -198,7 +207,8 @@ export default function Home() {
                     </div>
 
                     <p className="mt-2 text-xs text-slate-500">
-                      Analysis Agent evaluation of research findings
+                      Analysis Agent evaluation of document evidence
+                      and external research findings.
                     </p>
 
                     <div className="mt-4 rounded-lg border border-slate-800 bg-slate-900 p-4">
@@ -208,8 +218,7 @@ export default function Home() {
                     </div>
 
                     <p className="mt-3 text-xs text-slate-500">
-                      Analysis is based on retrieved document evidence and
-                      research findings. It is not independent fact verification.
+                      Analysis is not independent fact verification.
                     </p>
                   </div>
                 )}
@@ -226,8 +235,8 @@ export default function Home() {
                     </div>
 
                     <p className="mt-2 text-xs text-slate-500">
-                      Verification Agent checks claims against retrieved
-                      document evidence.
+                      Verification Agent evaluates document evidence
+                      separately from external web corroboration.
                     </p>
 
                     <div className="mt-4 rounded-lg border border-slate-800 bg-slate-900 p-4">
@@ -237,13 +246,82 @@ export default function Home() {
                     </div>
 
                     <p className="mt-3 text-xs text-slate-500">
-                      Statuses: SUPPORTED, CONTRADICTED and INSUFFICIENT
-                      EVIDENCE. These checks are limited to the uploaded
-                      document and do not represent independent external
-                      fact-checking.
+                      External web corroboration does not establish
+                      independent factual verification.
                     </p>
                   </div>
                 )}
+
+                {/* External Web Sources */}
+                <div className="mt-6 rounded-xl border border-purple-900/70 bg-slate-950 p-4">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xl">🌐</span>
+
+                    <h4 className="font-semibold text-purple-300">
+                      External Web Sources
+                    </h4>
+                  </div>
+
+                  <p className="mt-1 text-xs text-slate-500">
+                    Sources retrieved by the External Web Research Agent.
+                  </p>
+
+                  {result.web_search_error && (
+                    <p className="mt-4 rounded-lg border border-amber-900 bg-amber-950/30 p-3 text-sm text-amber-300">
+                      {result.web_search_error}
+                    </p>
+                  )}
+
+                  {result.web_sources?.length > 0 ? (
+                    <div className="mt-4 space-y-3">
+                      {result.web_sources.map((source, i) => (
+                        <div
+                          key={`${source.url}-${i}`}
+                          className="rounded-lg border border-slate-800 bg-slate-900 p-4"
+                        >
+                          <div className="flex flex-wrap items-start justify-between gap-2">
+                            <h5 className="text-sm font-semibold text-slate-200">
+                              {i + 1}. {source.title || "Untitled source"}
+                            </h5>
+
+                            <span className="rounded-full bg-purple-950 px-2 py-1 text-xs text-purple-300">
+                              Relevance:{" "}
+                              {typeof source.score === "number"
+                                ? source.score.toFixed(2)
+                                : "N/A"}
+                            </span>
+                          </div>
+
+                          {source.url && (
+                            <a
+                              href={source.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="mt-2 block break-all text-xs text-cyan-400 hover:text-cyan-300 hover:underline"
+                            >
+                              {source.url}
+                            </a>
+                          )}
+
+                          <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-400">
+                            {source.content || "No content preview available."}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    !result.web_search_error && (
+                      <p className="mt-4 text-sm text-slate-500">
+                        No external web sources were returned.
+                      </p>
+                    )
+                  )}
+
+                  <p className="mt-4 text-xs text-slate-500">
+                    Relevance scores indicate search relevance, not
+                    source credibility or factual accuracy.
+                  </p>
+                </div>
 
                 {/* Workflow Trace */}
                 <h4 className="mt-6 text-sm font-semibold">
@@ -256,10 +334,10 @@ export default function Home() {
                   ))}
                 </ol>
 
-                {/* Sources */}
-                {result.sources.length > 0 && (
+                {/* Document Sources */}
+                {result.sources?.length > 0 && (
                   <p className="mt-4 text-xs text-slate-500">
-                    Context: {result.sources.join(", ")}
+                    Document context: {result.sources.join(", ")}
                   </p>
                 )}
               </div>
@@ -300,12 +378,14 @@ export default function Home() {
               <ul className="mt-3 space-y-2 text-sm text-slate-300">
                 <li>• PDF text extraction</li>
                 <li>• Semantic vector retrieval</li>
-                <li>• LangGraph workflow</li>
+                <li>• LangGraph multi-agent workflow</li>
                 <li>• Gemini-powered synthesis</li>
                 <li>• AI-generated research plan</li>
                 <li>• Task-wise research findings</li>
                 <li>• AI-powered findings analysis</li>
                 <li>• Evidence-based claim verification</li>
+                <li>• External web research</li>
+                <li>• External source references</li>
               </ul>
             </div>
           </aside>
