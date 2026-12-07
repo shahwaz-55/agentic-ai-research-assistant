@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+!.env.local.example
+.venv/
+__pycache__/
+*.py[cod]
+node_modules/
+.next/
+uploads/
+vector_store/
+.pytest_cache/
+
+# Local backup files
+*.backup
